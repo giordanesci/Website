@@ -1,0 +1,6 @@
+title: In flight
+alt: A black bird glides above rocks and clouds, with a green valley far below
+themes: [landscape, air]
+place: example-7 # TODO: invented, for display only
+# Which part stays visible when the photo is cropped: across, then down.
+focal: 15% 50%

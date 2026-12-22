@@ -1,0 +1,6 @@
+title: Coast road
+alt: A wet gravel road runs towards the sea beneath a line of dark cliffs
+themes: [landscape]
+place: example-6 # TODO: invented, for display only
+# Which part stays visible when the photo is cropped: across, then down.
+focal: 50% 50%

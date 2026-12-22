@@ -1,0 +1,6 @@
+title: Blue dome
+alt: A ribbed turquoise dome rises behind a tiled archway under a clear blue sky
+themes: [humans]
+place: example-4 # TODO: invented, for display only
+# Which part stays visible when the photo is cropped: across, then down.
+focal: 20% 45%

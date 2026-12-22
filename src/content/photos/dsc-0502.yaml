@@ -1,0 +1,6 @@
+title: Golden niche
+alt: A tall arched niche glows gold between walls of blue and gold patterned tiles
+themes: [humans]
+place: example-5 # TODO: invented, for display only
+# Which part stays visible when the photo is cropped: across, then down.
+focal: 50% 50%

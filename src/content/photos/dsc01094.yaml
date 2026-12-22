@@ -1,0 +1,6 @@
+title: Evening on the dunes
+alt: Portrait of a person with long brown hair in a cream jumper, sitting on desert dunes in low sun
+themes: [humans]
+place: example-7 # TODO: invented, for display only
+# Which part stays visible when the photo is cropped: across, then down.
+focal: 40% 40%

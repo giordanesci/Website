@@ -1,0 +1,14 @@
+---
+import { getEntry, render } from 'astro:content';
+import Profile from '../components/Profile.astro';
+import Page from '../layouts/Page.astro';
+import { getPhoto } from '../lib/photos';
+
+const about = (await getEntry('about', 'about'))!;
+const { Content } = await render(about);
+const photo = await getPhoto(about.data.portrait.id);
+---
+
+<Page title={about.data.title} description="About Giordano.">
+  <Profile title={about.data.title} photo={photo}><Content /></Profile>
+</Page>

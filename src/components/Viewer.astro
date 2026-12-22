@@ -1,0 +1,171 @@
+---
+// Full-screen viewer for every PhotoLink on the page.
+---
+
+<dialog class="viewer" aria-label="Photo viewer">
+  <div class="bar">
+    <span class="count"></span>
+    <button type="button" data-close aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+    </button>
+  </div>
+  <div class="stage"></div>
+  <div class="bar">
+    <button type="button" data-step="-1" aria-label="Previous photo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"></path></svg>
+    </button>
+    <p class="caption" aria-live="polite"></p>
+    <button type="button" data-step="1" aria-label="Next photo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"></path></svg>
+    </button>
+  </div>
+</dialog>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-view]')];
+  const dialog = document.querySelector<HTMLDialogElement>('.viewer')!;
+  const stage = dialog.querySelector<HTMLElement>('.stage')!;
+  const count = dialog.querySelector<HTMLElement>('.count')!;
+  const caption = dialog.querySelector<HTMLElement>('.caption')!;
+  let current = 0;
+
+  /** Copies a photo from the page, with sizes that suit the full screen. */
+  function fullSize(index: number) {
+    const picture = links[index].querySelector('picture')!.cloneNode(true) as HTMLPictureElement;
+    const img = picture.querySelector('img')!;
+    const ratio = Number(img.getAttribute('width')) / Number(img.getAttribute('height'));
+    const sizes = `min(100vw, ${Math.round(100 * ratio)}vh)`;
+    picture.querySelectorAll('source').forEach((source) => (source.sizes = sizes));
+    img.sizes = sizes;
+    img.loading = 'eager';
+    return picture;
+  }
+
+  function show(index: number) {
+    current = (index + links.length) % links.length;
+    stage.replaceChildren(fullSize(current));
+    count.textContent = `${current + 1} / ${links.length}`;
+    caption.textContent = links[current].dataset.view!;
+    // Fetch the neighbours, so the next step feels instant.
+    for (const step of [1, -1]) fullSize((current + step + links.length) % links.length);
+  }
+
+  links.forEach((link, index) =>
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      show(index);
+      dialog.showModal();
+    }),
+  );
+
+  dialog.querySelectorAll<HTMLElement>('[data-step]').forEach((button) => {
+    button.hidden = links.length < 2;
+    button.addEventListener('click', () => show(current + Number(button.dataset.step)));
+  });
+  dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') show(current - 1);
+    if (event.key === 'ArrowRight') show(current + 1);
+  });
+  // Esc closes a dialog by itself. Go back to the photo that was last on screen.
+  dialog.addEventListener('close', () => {
+    stage.replaceChildren();
+    links[current].focus();
+  });
+
+  // Swipe with one finger. Pinching to zoom, or moving around a zoomed photo, is left alone.
+  let start: Touch | null = null;
+  stage.addEventListener(
+    'touchstart',
+    (event) => {
+      const zoomed = (window.visualViewport?.scale ?? 1) > 1.05;
+      start = event.touches.length === 1 && !zoomed ? event.touches[0] : null;
+    },
+    { passive: true },
+  );
+  stage.addEventListener('touchend', (event) => {
+    if (!start) return;
+    const x = event.changedTouches[0].clientX - start.clientX;
+    const y = event.changedTouches[0].clientY - start.clientY;
+    start = null;
+    if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.5) show(current + (x < 0 ? 1 : -1));
+  });
+</script>
+
+<style>
+  .viewer {
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  .viewer[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .viewer:focus-visible {
+    outline: none;
+  }
+
+  :global(html:has(.viewer[open])) {
+    overflow: hidden;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 3.5rem;
+    padding-inline: calc(var(--edge) - 10px);
+    font-size: 0.9375rem;
+  }
+
+  .count {
+    padding-left: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .caption {
+    flex: 1;
+    margin: 0;
+    text-align: center;
+  }
+
+  .stage {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .stage :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  button {
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    border: 0;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+  }
+
+  svg {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+  }
+</style>

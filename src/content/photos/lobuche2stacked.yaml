@@ -1,0 +1,6 @@
+title: Stars over the peaks
+alt: The Milky Way rises above faintly lit snowy peaks
+themes: [night]
+place: example-1 # TODO: invented, for display only
+# Which part stays visible when the photo is cropped: across, then down.
+focal: 50% 45%

@@ -1,0 +1,158 @@
+---
+import { NAV, SITE_NAME, link } from '../lib/site';
+
+const here = Astro.url.pathname;
+const home = link();
+---
+
+<header class="header">
+  <a class="brand" href={home} aria-current={here === home ? 'page' : undefined}>
+    {/* To use a logo, replace the name with <img src=... alt={SITE_NAME} height="28" /> */}
+    {SITE_NAME}
+  </a>
+
+  <button class="toggle" type="button" popovertarget="menu" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+
+  <nav id="menu" popover aria-label="Main">
+    <ul>
+      {
+        NAV.map(({ label, path }) => {
+          const href = link(path);
+          const current = here === href ? 'page' : here.startsWith(href) ? 'true' : undefined;
+          return (
+            <li>
+              <a href={href} aria-current={current}>
+                {label}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  // Close the phone menu when the window grows to the desktop layout.
+  const menu = document.getElementById('menu')!;
+  matchMedia('(min-width: 700px)').addEventListener('change', () => {
+    if (menu.matches(':popover-open')) menu.hidePopover();
+  });
+</script>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header);
+    padding-inline: var(--edge);
+    background: var(--paper);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .brand {
+    padding-block: 0.5rem;
+    font-weight: 550;
+  }
+
+  nav {
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background: var(--paper);
+  }
+
+  ul {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  nav a {
+    display: block;
+    text-underline-offset: 0.45em;
+    text-decoration-thickness: 1px;
+  }
+
+  nav a:hover,
+  nav a[aria-current] {
+    text-decoration-line: underline;
+  }
+
+  .toggle {
+    display: grid;
+    gap: 5px;
+    align-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    padding: 0 10px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .toggle span {
+    height: 2px;
+    background: var(--ink);
+    transition:
+      transform 0.2s,
+      opacity 0.2s;
+  }
+
+  .header:has(:popover-open) .toggle span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .header:has(:popover-open) .toggle span:nth-child(2) {
+    opacity: 0;
+  }
+  .header:has(:popover-open) .toggle span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  @media (max-width: 699.98px) {
+    nav {
+      position: fixed;
+      inset: var(--header) 0 auto;
+      width: 100%;
+      margin: 0;
+      padding: 0.5rem var(--edge) 1.5rem;
+    }
+    ul {
+      flex-direction: column;
+    }
+    nav a {
+      padding-block: 0.8rem;
+      font-size: 1.25rem;
+    }
+  }
+
+  @media (min-width: 700px) {
+    .toggle {
+      display: none;
+    }
+    nav {
+      display: block;
+      position: static;
+      margin: 0;
+      overflow: visible;
+    }
+    ul {
+      gap: clamp(1.25rem, 3vw, 2.5rem);
+    }
+    nav a {
+      padding-block: 0.5rem;
+    }
+  }
+</style>

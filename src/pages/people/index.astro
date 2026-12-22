@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import Tiles from '../../components/Tiles.astro';
+import Page from '../../layouts/Page.astro';
+import { getPhoto } from '../../lib/photos';
+import { link } from '../../lib/site';
+
+const people = (await getCollection('people')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+const tiles = await Promise.all(
+  people.map(async ({ id, data }) => ({
+    title: data.name,
+    href: link(`people/${id}/`),
+    photo: await getPhoto(data.portrait.id),
+  })),
+);
+---
+
+<Page title="People" description="Portraits of people.">
+  <h1 class="hidden-title">People</h1>
+  <Tiles tiles={tiles} />
+</Page>

@@ -1,0 +1,6 @@
+title: Mountain stream
+alt: A clear stream runs between boulders and moss, with snowy peaks in the distance
+themes: [landscape]
+place: example-3 # TODO: invented, for display only
+# Which part stays visible when the photo is cropped: across, then down.
+focal: 50% 40%

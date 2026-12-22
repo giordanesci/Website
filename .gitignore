@@ -1,0 +1,10 @@
+# Originals and inspiration stay on this computer
+/photos/
+/references/
+
+node_modules/
+dist/
+.astro/
+.env*
+.DS_Store
+Thumbs.db

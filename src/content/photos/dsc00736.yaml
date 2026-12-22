@@ -1,0 +1,6 @@
+title: Three arches
+alt: Three large carved stone arches cast long shadows across wide steps
+themes: [humans]
+place: example-6 # TODO: invented, for display only
+# Which part stays visible when the photo is cropped: across, then down.
+focal: 50% 60%

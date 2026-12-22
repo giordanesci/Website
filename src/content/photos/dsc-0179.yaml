@@ -1,0 +1,6 @@
+title: Mossy gorge
+alt: A narrow waterfall drops through a dark gorge covered in green moss
+themes: [landscape]
+place: example-2 # TODO: invented, for display only
+# Which part stays visible when the photo is cropped: across, then down.
+focal: 50% 58%

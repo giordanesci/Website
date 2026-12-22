@@ -1,0 +1,133 @@
+---
+import { getEntry } from 'astro:content';
+import Photo from '../components/Photo.astro';
+import PhotoLink from '../components/PhotoLink.astro';
+import Viewer from '../components/Viewer.astro';
+import Page from '../layouts/Page.astro';
+import { getPhoto, type Photo as PhotoData } from '../lib/photos';
+import { SITE_NAME } from '../lib/site';
+
+const PER_ROW = 3;
+const { data } = (await getEntry('home', 'home'))!;
+const hero = await getPhoto(data.hero.id);
+const photos = await Promise.all(data.photos.map(({ id }) => getPhoto(id)));
+
+const rows: { items: PhotoData[]; ratio: number; wide: number }[] = [];
+for (let i = 0; i < photos.length; i += PER_ROW) {
+  const items = photos.slice(i, i + PER_ROW);
+  const [w, h] = data.rowShapes[(i / PER_ROW) % data.rowShapes.length].split(':').map(Number);
+  // A last row of one or two photos fills the width at a similar height.
+  const wide = items.length === PER_ROW ? w / h : Math.min((w / h) * (PER_ROW / items.length), 2.4);
+  rows.push({ items, ratio: w / h, wide });
+}
+
+// A photo wider than its frame is cropped at the sides, so it is drawn larger than the frame.
+const zoom = (image: { width: number; height: number }, frame: number) =>
+  Math.max(1, image.width / image.height / frame);
+const sizes = (image: { width: number; height: number }, row: (typeof rows)[number]) =>
+  `(min-width: 640px) ${Math.round((100 / row.items.length) * zoom(image, row.wide))}vw, ` +
+  `${Math.round(100 * zoom(image, row.ratio))}vw`;
+---
+
+<Page>
+  <section class="hero">
+    <Photo photo={hero} sizes="(orientation: portrait) 100vh, max(100vw, 150vh)" priority />
+    <h1>{SITE_NAME}</h1>
+  </section>
+
+  <section class="rows" aria-label="Photographs">
+    {
+      rows.map((row) => (
+        <div class="row" style={`--count: ${row.items.length}; --ratio: ${row.ratio}; --wide: ${row.wide}`}>
+          {row.items.map((photo) => (
+            <div class="cell">
+              <PhotoLink photo={photo} sizes={sizes(photo.image, row)} />
+            </div>
+          ))}
+        </div>
+      ))
+    }
+  </section>
+  <Viewer />
+</Page>
+
+<script>
+  // The title stays in place while the photo scrolls away, and has fully faded
+  // by the time the first row of photos comes into view.
+  const title = document.querySelector<HTMLElement>('.hero h1')!;
+  const rows = document.querySelector<HTMLElement>('.rows')!;
+  const fade = () => {
+    const end = Math.max(1, rows.offsetTop - innerHeight);
+    title.style.opacity = String(Math.min(1, Math.max(0, 1 - scrollY / end)));
+  };
+  addEventListener('scroll', fade, { passive: true });
+  addEventListener('resize', fade);
+  fade();
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: calc(100vh - var(--header));
+    height: calc(100svh - var(--header));
+    min-height: 20rem;
+    /* clip, not hidden: hidden would stop the title from staying in place. */
+    overflow: clip;
+    background: #333;
+  }
+
+  .hero :global(picture) {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* A soft dark layer for the title, then a faint fade to white at the bottom. */
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, #fff, rgb(255 255 255 / 0.3) 5%, transparent 13%),
+      rgb(0 0 0 / 0.28);
+  }
+
+  h1 {
+    position: sticky;
+    top: calc(50vh + var(--header) / 2 - 0.575em);
+    top: calc(50svh + var(--header) / 2 - 0.575em);
+    z-index: 1;
+    margin: 0;
+    padding-inline: var(--edge);
+    color: #fff;
+    font-size: clamp(2.25rem, 7.5vw, 7rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: 0.1em;
+    /* Balances the space added after the last letter. */
+    text-indent: 0.1em;
+    text-align: center;
+  }
+
+  .rows {
+    margin-top: 50vh;
+    margin-top: 50svh;
+  }
+
+  .cell {
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    background: #eee;
+  }
+
+  @media (min-width: 640px) {
+    .row {
+      display: grid;
+      grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    }
+    .cell {
+      aspect-ratio: var(--wide);
+    }
+  }
+</style>

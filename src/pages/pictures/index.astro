@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import Tiles from '../../components/Tiles.astro';
+import Page from '../../layouts/Page.astro';
+import { getPhoto } from '../../lib/photos';
+import { link } from '../../lib/site';
+
+const themes = (await getCollection('themes')).sort((a, b) => a.data.order - b.data.order);
+const tiles = await Promise.all(
+  themes.map(async ({ id, data }) => ({
+    title: data.title,
+    href: link(`pictures/${id}/`),
+    photo: await getPhoto(data.cover.id),
+  })),
+);
+---
+
+<Page title="Pictures" description="Photographs by theme.">
+  <h1 class="hidden-title">Pictures</h1>
+  <Tiles tiles={tiles} />
+</Page>

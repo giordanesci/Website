@@ -1,0 +1,6 @@
+title: Dry stream
+alt: A stony stream bed winds through bright grass towards boulders in the mist
+themes: [landscape]
+place: example-2 # TODO: invented, for display only
+# Which part stays visible when the photo is cropped: across, then down.
+focal: 50% 45%

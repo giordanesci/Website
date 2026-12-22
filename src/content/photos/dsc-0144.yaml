@@ -1,0 +1,6 @@
+title: Between the clouds
+alt: A white stupa and red-roofed buildings, with a snowy mountain showing through the clouds
+themes: [air, humans]
+place: example-1 # TODO: invented, for display only
+# Which part stays visible when the photo is cropped: across, then down.
+focal: 60% 50%

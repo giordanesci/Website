@@ -1,0 +1,95 @@
+---
+// Square tiles with a photo and a centred title, for Pictures and People.
+import Photo from './Photo.astro';
+import type { Photo as PhotoData } from '../lib/photos';
+
+interface Props {
+  tiles: { title: string; href: string; photo: PhotoData }[];
+}
+const { tiles } = Astro.props;
+
+// Wide photos are cropped to a square, so they are drawn larger than the tile.
+const sizes = ({ width, height }: { width: number; height: number }) => {
+  const zoom = Math.max(1, width / height);
+  const at = (share: number) => `${Math.round(share * zoom)}vw`;
+  return `(min-width: 1000px) ${at(25)}, (min-width: 560px) ${at(50)}, ${at(100)}`;
+};
+---
+
+<ul class="tiles">
+  {
+    tiles.map(({ title, href, photo }) => (
+      <li>
+        <a href={href}>
+          <Photo photo={photo} sizes={sizes(photo.image)} alt="" />
+          <span>{title}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .tiles {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.75rem;
+    list-style: none;
+  }
+
+  a {
+    position: relative;
+    display: grid;
+    aspect-ratio: 1;
+    overflow: hidden;
+    color: #fff;
+    background: #333;
+    text-decoration: none;
+  }
+
+  a > :global(picture) {
+    position: absolute;
+    inset: 0;
+  }
+
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.32) 50%, rgb(0 0 0 / 0.42));
+  }
+
+  span {
+    position: relative;
+    z-index: 1;
+    place-self: center;
+    padding: 1rem;
+    font-size: clamp(1.5rem, 2vw, 1.875rem);
+    font-weight: 550;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a :global(img) {
+      transition: transform 1.4s cubic-bezier(0.2, 0.6, 0.2, 1);
+    }
+    a:hover :global(img),
+    a:focus-visible :global(img) {
+      transform: scale(1.07);
+    }
+  }
+
+  @media (min-width: 560px) {
+    .tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .tiles {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

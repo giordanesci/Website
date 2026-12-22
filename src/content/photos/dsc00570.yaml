@@ -1,0 +1,6 @@
+title: Blue and yellow
+alt: Deep blue walls with green and yellow doors, and a red plant pot in a patch of sun
+themes: [humans]
+place: example-5 # TODO: invented, for display only
+# Which part stays visible when the photo is cropped: across, then down.
+focal: 50% 76%

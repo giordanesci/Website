@@ -1,0 +1,38 @@
+---
+// A photo that opens in the viewer. Without JavaScript it opens the image file.
+import Photo from './Photo.astro';
+import type { Photo as PhotoData } from '../lib/photos';
+
+interface Props {
+  photo: PhotoData;
+  sizes: string;
+}
+const { photo, sizes } = Astro.props;
+---
+
+<a class="photo-link" href={photo.image.src} data-view={photo.title} aria-haspopup="dialog">
+  <Photo photo={photo} sizes={sizes} />
+</a>
+
+<style>
+  .photo-link {
+    position: relative;
+    display: block;
+    height: 100%;
+    cursor: zoom-in;
+  }
+
+  /* Drawn inside the photo, because neighbouring photos would hide an outer ring. */
+  .photo-link:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .photo-link:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--ink);
+    outline: 3px solid var(--paper);
+    outline-offset: -6px;
+  }
+</style>

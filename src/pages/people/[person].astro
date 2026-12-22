@@ -1,0 +1,19 @@
+---
+import { getCollection, render } from 'astro:content';
+import Profile from '../../components/Profile.astro';
+import Page from '../../layouts/Page.astro';
+import { getPhoto } from '../../lib/photos';
+
+export async function getStaticPaths() {
+  const people = await getCollection('people');
+  return people.map((person) => ({ params: { person: person.id }, props: { person } }));
+}
+
+const { person } = Astro.props;
+const { Content } = await render(person);
+const photo = await getPhoto(person.data.portrait.id);
+---
+
+<Page title={person.data.name} description={`Portrait: ${person.data.name}.`}>
+  <Profile title={person.data.name} photo={photo}><Content /></Profile>
+</Page>

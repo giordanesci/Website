@@ -1,0 +1,70 @@
+---
+import { getCollection } from 'astro:content';
+import PhotoLink from '../../components/PhotoLink.astro';
+import Viewer from '../../components/Viewer.astro';
+import Page from '../../layouts/Page.astro';
+import { getPhotos } from '../../lib/photos';
+import { toRows } from '../../lib/rows';
+
+export async function getStaticPaths() {
+  const themes = await getCollection('themes');
+  return themes.map(({ id, data }) => ({ params: { theme: id }, props: { title: data.title } }));
+}
+
+const { theme } = Astro.params;
+const { title } = Astro.props;
+const photos = (await getPhotos()).filter((photo) => photo.themes.some(({ id }) => id === theme));
+const rows = toRows(photos, ({ image }) => image.width / image.height);
+---
+
+<Page title={title} description={`Photographs: ${title}.`}>
+  <div class="page">
+    <h1 class="page-title">{title}</h1>
+    {
+      rows.map(({ items, total }) => (
+        <div class="row" style={`--total: ${total}`}>
+          {items.map(({ item, ratio }) => (
+            <div class="cell" style={`--ratio: ${ratio}`}>
+              <PhotoLink
+                photo={item}
+                sizes={`(min-width: 700px) ${Math.ceil((100 * ratio) / total)}vw, 100vw`}
+              />
+            </div>
+          ))}
+        </div>
+      ))
+    }
+    {photos.length === 0 && <p>No photos here yet.</p>}
+  </div>
+  <Viewer />
+</Page>
+
+<style>
+  .row,
+  .cell + .cell,
+  .row + .row {
+    margin-top: 0.75rem;
+  }
+
+  .cell {
+    aspect-ratio: var(--ratio);
+    background: #eee;
+  }
+
+  @media (min-width: 700px) {
+    /* Each photo's width follows its shape, so a row lines up without cropping. */
+    .row {
+      display: flex;
+      gap: 0.75rem;
+      width: min(100%, var(--total) * 85vh);
+      margin-inline: auto;
+    }
+    .cell {
+      flex: var(--ratio) 1 0;
+      min-width: 0;
+    }
+    .cell + .cell {
+      margin-top: 0;
+    }
+  }
+</style>

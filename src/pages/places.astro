@@ -1,0 +1,262 @@
+---
+import { getCollection } from 'astro:content';
+import Photo from '../components/Photo.astro';
+import Page from '../layouts/Page.astro';
+import { getPhotos } from '../lib/photos';
+
+const photos = await getPhotos();
+const entries = await getCollection('places');
+
+for (const { id, place } of photos) {
+  if (place !== 'TODO' && !entries.some((entry) => entry.id === place)) {
+    throw new Error(`Photo "${id}" uses place "${place}", but src/content/places/${place}.yaml does not exist.`);
+  }
+}
+
+const degrees = (value: number, positive: string, negative: string) =>
+  `${Math.abs(value).toFixed(2)}° ${value < 0 ? negative : positive}`;
+
+const places = entries
+  .map(({ id, data }) => ({
+    id,
+    ...data,
+    label: `${data.name}, ${data.country}`,
+    coordinates: `${degrees(data.latitude, 'N', 'S')}, ${degrees(data.longitude, 'E', 'W')}`,
+    photos: photos.filter((photo) => photo.place === id),
+  }))
+  .filter((place) => place.photos.length > 0);
+---
+
+<Page title="Places" description="A map of where the photographs were taken.">
+  <h1 class="hidden-title">Places</h1>
+  <div class="places">
+    <div class="stage">
+    <div id="map" class="map" role="region" aria-label="Satellite map of places"></div>
+
+    {/* The script turns these into cards on the map. If the map cannot load, they stay as a list. */}
+    <div class="cards">
+      {
+        places.map((place) => (
+          <section
+            class="card"
+            aria-label={place.label}
+            tabindex="-1"
+            data-latitude={place.latitude}
+            data-longitude={place.longitude}
+          >
+            <div class="photos">
+              {place.photos.map((photo) => (
+                <div class="frame">
+                  <Photo photo={photo} sizes="(min-width: 700px) 24rem, 100vw" />
+                </div>
+              ))}
+            </div>
+            <p>
+              {place.label} · <span class="coordinates">{place.coordinates}</span>
+            </p>
+            <div class="controls">
+              <button type="button" data-step="-1" aria-label="Previous photo">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" /></svg>
+              </button>
+              <span class="count" aria-live="polite" />
+              <button type="button" data-step="1" aria-label="Next photo">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" /></svg>
+              </button>
+            </div>
+            <button type="button" class="close" aria-label="Close">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+            </button>
+          </section>
+        ))
+      }
+    </div>
+    </div>
+
+  {/* Required by the imagery licence (CC BY 4.0). Keep it visible. */}
+  <p class="credit">
+    <a href="https://s2maps.eu">Sentinel-2 cloudless - https://s2maps.eu</a> by{' '}
+    <a href="https://eox.at">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017),{' '}
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+  </p>
+  </div>
+</Page>
+
+<script>
+  import '../scripts/places-map';
+</script>
+
+<style>
+  /* The map takes the height that the header and the credit leave free. */
+  .places:global(.ready) {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - var(--header));
+    height: calc(100svh - var(--header));
+    min-height: 24rem;
+  }
+
+  .stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .map {
+    display: none;
+    height: 100%;
+    background: #0b1a2b;
+  }
+
+  .places:global(.ready) .map {
+    display: block;
+  }
+
+  .credit {
+    margin: 0;
+    padding: 0.375rem var(--edge);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+
+  .credit a {
+    color: inherit;
+  }
+
+  /* The plain list, used when there is no map. */
+  .cards {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    padding: 1.5rem var(--edge);
+  }
+
+  .photos {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .frame {
+    aspect-ratio: 3 / 2;
+    background: #eee;
+  }
+
+  .card p {
+    margin: 0;
+    padding: 0.75rem 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .coordinates {
+    white-space: nowrap;
+  }
+
+  .controls,
+  .close {
+    display: none;
+  }
+
+  /* One card at a time, on top of the map. */
+  .ready .cards {
+    display: contents;
+  }
+
+  .ready .card {
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 2;
+    background: var(--paper);
+  }
+
+  .ready .card[hidden],
+  .ready .frame[hidden],
+  .ready .controls[hidden] {
+    display: none;
+  }
+
+  .ready .card p {
+    padding: 0.75rem 1rem;
+  }
+
+  .ready .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.375rem 0.375rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ready .close {
+    display: block;
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: var(--paper);
+  }
+
+  button {
+    width: 44px;
+    height: 44px;
+    padding: 11px;
+    border: 0;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+  }
+
+  svg {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+  }
+
+  @media (min-width: 700px) {
+    .ready .card {
+      left: 1.5rem;
+      right: auto;
+      bottom: 1.5rem;
+      width: 24rem;
+    }
+  }
+
+  /* Dots are created by the script. */
+  .map :global(.dot) {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .map :global(.dot::before) {
+    content: '';
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin: auto;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #e0201b;
+  }
+
+  .map :global(.dot:hover::before),
+  .map :global(.dot[aria-expanded='true']::before) {
+    width: 22px;
+    height: 22px;
+  }
+
+  .map :global(.dot:focus-visible) {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .map :global(.dot:focus-visible::before) {
+    outline: 3px solid var(--ink);
+    box-shadow: 0 0 0 6px #fff;
+  }
+</style>

@@ -1,0 +1,27 @@
+# The photo that fills the first screen.
+hero: dsc-0816
+
+# The shape of each row, top to bottom. The list repeats if there are more rows.
+rowShapes: ["4:3", "16:10", "4:3", "3:2", "16:10"]
+
+# The photos below it, in order, three to a row.
+photos:
+  - dsc-0871-pano
+  - dsc-0659
+  - dsc-0478
+
+  - dsc-0794
+  - dsc01094
+  - dsc-0887-pano
+
+  - dsc-0179
+  - dsc00570
+  - dsc-0476
+
+  - dsc-0502
+  - photoshopplanetrails
+  - dsc-0144
+
+  - dsc00736
+  - lobuche2stacked
+  - dsc-0825-pano

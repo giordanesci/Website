@@ -1,0 +1,54 @@
+---
+// A large portrait with a short text, for About me and each person.
+import Photo from './Photo.astro';
+import type { Photo as PhotoData } from '../lib/photos';
+
+interface Props {
+  title: string;
+  photo: PhotoData;
+}
+const { title, photo } = Astro.props;
+const { width, height } = photo.image;
+---
+
+<article class="page">
+  <div class="portrait" style={`--ratio: ${width / height}`}>
+    <Photo photo={photo} sizes="(min-width: 900px) 60vw, 100vw" priority />
+  </div>
+  <div class="text">
+    <h1 class="page-title">{title}</h1>
+    <slot />
+  </div>
+</article>
+
+<style>
+  article {
+    display: grid;
+    gap: 2rem clamp(2rem, 5vw, 5rem);
+  }
+
+  .portrait {
+    width: 100%;
+    aspect-ratio: var(--ratio);
+    background: #eee;
+  }
+
+  .text {
+    max-width: 34rem;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  @media (min-width: 900px) {
+    article {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: center;
+    }
+
+    /* Keeps a vertical portrait within the height of the screen. */
+    .portrait {
+      width: min(100%, var(--ratio) * (100vh - var(--header) - 7rem));
+      justify-self: end;
+    }
+  }
+</style>

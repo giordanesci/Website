@@ -1,0 +1,6 @@
+title: Ridge after ridge
+alt: Layers of mountains in patches of evening sun under a band of low clouds
+themes: [landscape, air]
+place: example-4 # TODO: invented, for display only
+# Which part stays visible when the photo is cropped: across, then down.
+focal: 70% 50%

@@ -1,0 +1,6 @@
+title: Tent at dusk
+alt: A glowing yellow tent below a dark rock tower, with a lit mountain hut in between
+themes: [night]
+place: example-3 # TODO: invented, for display only
+# Which part stays visible when the photo is cropped: across, then down.
+focal: 50% 25%

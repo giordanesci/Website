@@ -1,0 +1,6 @@
+title: Last light in the valley
+alt: Sunlight falls on a jagged rock peak above a dark, narrow valley
+themes: [landscape]
+place: example-1 # TODO: invented, for display only
+# Which part stays visible when the photo is cropped: across, then down.
+focal: 40% 45%

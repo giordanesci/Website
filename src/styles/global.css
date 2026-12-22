@@ -1,0 +1,80 @@
+:root {
+  --paper: #fff;
+  --ink: #161616;
+  --header: 3.5rem;
+  --edge: clamp(1.25rem, 2.5vw, 2.25rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: var(--header);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding-top: var(--header);
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 1rem/1.6 'Inter Variable', system-ui, sans-serif;
+}
+
+/* Two rings, so focus shows on white and on photos. */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--paper);
+}
+
+main:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.skip {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 20;
+  padding: 0.5rem 1rem;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.skip:not(:focus) {
+  transform: translateY(-200%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.hidden-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.page {
+  padding: clamp(1.5rem, 4vw, 3.5rem) var(--edge) 4rem;
+}
+
+.page-title {
+  margin: 0 0 clamp(1.25rem, 2.5vw, 2rem);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.2;
+}

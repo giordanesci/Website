@@ -1,0 +1,6 @@
+title: Under the Milky Way
+alt: A small figure stands on a rock below dark towers and the Milky Way
+themes: [night, humans]
+place: example-2 # TODO: invented, for display only
+# Which part stays visible when the photo is cropped: across, then down.
+focal: 50% 60%

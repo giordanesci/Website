@@ -1,0 +1,39 @@
+---
+// Fills its parent with a photo, cropped around the photo's focal point.
+import { Picture } from 'astro:assets';
+import type { Photo } from '../lib/photos';
+
+interface Props {
+  photo: Photo;
+  sizes: string;
+  priority?: boolean;
+  /** Use an empty text when the photo sits next to its own label. */
+  alt?: string;
+}
+const { photo, sizes, priority = false, alt = photo.alt } = Astro.props;
+const { image, focal } = photo;
+const widths = [480, 800, 1200, 1600, 2000, 2400].filter((w) => w < image.width);
+---
+
+<Picture
+  src={image}
+  alt={alt}
+  formats={['avif', 'webp']}
+  fallbackFormat="jpg"
+  widths={[...widths, image.width]}
+  sizes={sizes}
+  loading={priority ? 'eager' : 'lazy'}
+  fetchpriority={priority ? 'high' : 'auto'}
+  decoding={priority ? 'sync' : 'async'}
+  style={`object-position: ${focal}`}
+  class="photo"
+/>
+
+<style is:global>
+  .photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>
